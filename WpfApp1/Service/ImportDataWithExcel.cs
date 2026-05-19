@@ -50,23 +50,30 @@ public class ImportDataWithExcel
             var worksheet = workbook.Worksheet(1);
             foreach (var row in worksheet.RowsUsed().Skip(1))
             {
-                var newTovar = new Tovar()
+                try
                 {
-                    Articul = row.Cell(1).GetString(),
-                    Name = row.Cell(2).GetString(),
-                    UnitMeasure = row.Cell(3).GetString(),
-                    Price = row.Cell(4).GetString(),
-                    Postavshik = row.Cell(5).GetString(),
-                    Manufacturer = row.Cell(6).GetString(),
-                    Category = TovarCategoryDictionary.StringForTovarType[row.Cell(7).GetString()],
-                    ActualSale = Int32.Parse(row.Cell(8).GetString()),
-                    CountWithSclad = Int32.Parse(row.Cell(9).GetString()),
-                    Description = row.Cell(10).GetString(),
-                    PhotoPath = String.IsNullOrEmpty(row.Cell(11).GetString())
-                        ? Path.Combine(_importFolder, row.Cell(11).GetString())
-                        : null,
-                };
-                _dbContext.Tovars.Add(newTovar);
+                    var newTovar = new Tovar()
+                    {
+                        Articul = row.Cell(1).GetString(),
+                        Name = row.Cell(2).GetString(),
+                        UnitMeasure = row.Cell(3).GetString(),
+                        Price = row.Cell(4).GetString(),
+                        Postavshik = row.Cell(5).GetString(),
+                        Manufacturer = row.Cell(6).GetString(),
+                        Category = TovarCategoryDictionary.StringForTovarType[row.Cell(7).GetString()],
+                        ActualSale = Int32.Parse(row.Cell(8).GetString()),
+                        CountWithSclad = Int32.Parse(row.Cell(9).GetString()),
+                        Description = row.Cell(10).GetString(),
+                        PhotoPath = String.IsNullOrEmpty(row.Cell(11).GetString())
+                            ? null
+                            : Path.Combine(_importFolder, row.Cell(11).GetString()),
+                    };
+                    _dbContext.Tovars.Add(newTovar);
+                }
+                catch(Exception e)
+                {
+                    Console.WriteLine(e);
+                }
             }
             _dbContext.SaveChanges();
         }
@@ -84,14 +91,21 @@ public class ImportDataWithExcel
             var worksheet = workbook.Worksheet(1);
             foreach (var row in worksheet.RowsUsed().Skip(1))
             {
-                var newUser = new User()
+                try
                 {
-                    Role = UserRoleDictionary.StringForUserRole[row.Cell(1).GetString()],
-                    FullName = row.Cell(2).GetString(),
-                    Login = row.Cell(3).GetString(),
-                    HashPassword = BCrypt.Net.BCrypt.HashPassword(row.Cell(4).GetString()),
-                };
-                _dbContext.Users.Add(newUser);
+                    var newUser = new User()
+                    {
+                        Role = UserRoleDictionary.StringForUserRole[row.Cell(1).GetString()],
+                        FullName = row.Cell(2).GetString(),
+                        Login = row.Cell(3).GetString(),
+                        HashPassword = BCrypt.Net.BCrypt.HashPassword(row.Cell(4).GetString()),
+                    };
+                    _dbContext.Users.Add(newUser);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                }
             }
             _dbContext.SaveChanges();
 
@@ -110,11 +124,18 @@ public class ImportDataWithExcel
             var worksheet = workbook.Worksheet(1);
             foreach (var row in worksheet.RowsUsed())
             {
-                var newPvz = new Pvz()
+                try
                 {
-                    Adress = row.Cell(1).GetString(),
-                };
-                _dbContext.Pvzs.Add(newPvz);
+                    var newPvz = new Pvz()
+                    {
+                        Adress = row.Cell(1).GetString(),
+                    };
+                    _dbContext.Pvzs.Add(newPvz);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                }
             }
             _dbContext.SaveChanges();
         }
@@ -132,25 +153,31 @@ public class ImportDataWithExcel
             var worksheet = workbook.Worksheet(1);
             foreach (var row in worksheet.RowsUsed().Skip(1))
             {
-                var userId = FindUserIdForOrder(row.Cell(6).GetString());
-                if (userId is int uid)
+                try
                 {
-                    var a = row.Cell(8).GetString();
-                    var newOrder = new Order()
+                    var userId = FindUserIdForOrder(row.Cell(6).GetString());
+                    if (userId is { } uid)
                     {
-                        Number = Int32.Parse(row.Cell(1).GetString()),
-                        Date = row.Cell(3).GetDateTime(),
-                        DeliveryDate = row.Cell(4).GetDateTime(),
-                        UserId = uid,
-                        PvzId = Int32.Parse(row.Cell(5).GetString()),
-                        CodeForGetting = row.Cell(7).GetString(),
-                        Status = OrderStatusDictionary.StringForOrderStatus[row.Cell(8).GetString().Trim()],
-                    };
-                    _dbContext.Orders.Add(newOrder);
-                    _dbContext.SaveChanges();
-                    CreateOrderItem(row.Cell(2).GetString(),newOrder.Id);
+                        var newOrder = new Order()
+                        {
+                            Number = Int32.Parse(row.Cell(1).GetString()),
+                            Date = row.Cell(3).GetDateTime(),
+                            DeliveryDate = row.Cell(4).GetDateTime(),
+                            UserId = uid,
+                            PvzId = Int32.Parse(row.Cell(5).GetString()),
+                            CodeForGetting = row.Cell(7).GetString(),
+                            Status = OrderStatusDictionary.StringForOrderStatus[row.Cell(8).GetString().Trim()],
+                        };
+                        _dbContext.Orders.Add(newOrder);
+                        _dbContext.SaveChanges();
+                        CreateOrderItem(row.Cell(2).GetString(), newOrder.Id);
+                    }
+                    else Console.WriteLine("Не найден пользователь для заказа");
                 }
-                else throw new ArgumentException("Не найден пользователь для заказа");
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                }
             }
         }
     }
@@ -160,17 +187,24 @@ public class ImportDataWithExcel
         var parts = articulOrder.Split(',', StringSplitOptions.TrimEntries);
         for (int i = 0; i < parts.Length; i += 2)
         {
-            var articul = parts[i];
-            var count = int.Parse(parts[i + 1]);
-            var tovar = _dbContext.Tovars.FirstOrDefault(x => x.Articul == articul);
-            if (tovar == null)
-                continue;
-            _dbContext.OrderItems.Add(new OrderItem
+            try
             {
-                TovarId = tovar.Id,
-                OrderId = orderId,
-                Count = count,
-            });
+                var articul = parts[i];
+                var count = int.Parse(parts[i + 1]);
+                var tovar = _dbContext.Tovars.FirstOrDefault(x => x.Articul == articul);
+                if (tovar == null)
+                    continue;
+                _dbContext.OrderItems.Add(new OrderItem
+                {
+                    TovarId = tovar.Id,
+                    OrderId = orderId,
+                    Count = count,
+                });
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
         }
     }
     

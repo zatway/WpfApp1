@@ -25,11 +25,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="ViewModel\" />
-      <Folder Include="View\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <None Update="ImportFIles\**\*">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
