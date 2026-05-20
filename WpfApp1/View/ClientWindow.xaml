@@ -15,12 +15,14 @@
             <RowDefinition Height="Auto"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" CornerRadius="6">
+        <Border Grid.Row="0" CornerRadius="6" Margin="10">
             <Grid>
-                <TextBlock Text="Каталог обуви" FontWeight="Bold" FontSize="18" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0 0 10 0 " Text="Каталог обуви" FontWeight="Bold" FontSize="18" />
+                    <Image Source="C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\bin\Debug\net8.0-windows\ImportFIles/Icon.JPG" Width="30"></Image>
+                </StackPanel>                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding FullName}" FontSize="14" VerticalAlignment="Center" Margin="0,0,16,0" />
-                    <Button Content="Выйти" Padding="12,4" Command="{Binding LogoutCommand}" />
+                    <Button Content="Выйти" Padding="5" Command="{Binding LogoutCommand}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -77,8 +79,13 @@
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="5">
                                                 <TextBlock Text="Цена:"></TextBlock>
-                                                <!-- <TextBlock Margin="3 0 0 0" TextWrapping="Wrap" TextDecorations="" Text="{Binding Price}"></TextBlock> -->
-                                                <TextBlock Margin="3 0 0 0" TextWrapping="Wrap" Text="{Binding Price}"></TextBlock>
+                                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsHaveSale, Converter={StaticResource VisibilityConverter}}">
+                                                    <TextBlock Margin="3 0 0 0" TextWrapping="Wrap" Foreground="Red" TextDecorations="Strikethrough" Text="{Binding Price}"></TextBlock>
+                                                    <TextBlock Margin="10 0 0 0" TextWrapping="Wrap" Text="{Binding SalePrice}"></TextBlock>
+                                                </StackPanel> 
+                                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsDontHaveSale, Converter={StaticResource VisibilityConverter}}">
+                                                    <TextBlock Margin="3 0 0 0" TextWrapping="Wrap" Text="{Binding Price}"></TextBlock>
+                                                </StackPanel>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="5">
                                                 <TextBlock Text="Единиица измерения:"></TextBlock>
@@ -87,7 +94,7 @@
                                                 </TextBlock>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="5">
-                                                <TextBlock Text="Единиица измерения:"></TextBlock>
+                                                <TextBlock Text="Количество на складе:"></TextBlock>
                                                 <TextBlock Margin="3 0 0 0" TextWrapping="Wrap"
                                                            Text="{Binding CountWithSclad}">
                                                 </TextBlock>
@@ -95,10 +102,13 @@
                                         </StackPanel>
                                     </Border>
                                     <Border Grid.Column="2" CornerRadius="4" Margin="8" Padding="10" BorderBrush="#CCCCCC" BorderThickness="1">
-                                            <StackPanel Margin="10" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                <TextBlock Text="{Binding Sale}" />
-                                                <TextBlock Text=" %" />
-                                        </StackPanel>
+                                           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                               <TextBlock Text="Скидка" FontSize="16"></TextBlock>
+                                               <StackPanel Margin="10" Orientation="Horizontal" >
+                                                   <TextBlock FontSize="15" Text="{Binding Sale}" />
+                                                   <TextBlock FontSize="15" Text=" %" />
+                                               </StackPanel>
+                                           </StackPanel>
                                     </Border>
                                 </Grid>
                             </Border>

@@ -18,12 +18,15 @@ public partial class App : Application
         var context = new MyDbContext();
         try
         {
-            context.Database.EnsureCreated();
-            var i = new ImportDataWithExcel(context);
-            i.ImportTovarData();
-            i.ImportUsersData();
-            i.ImportPvzData();
-            i.ImportOrderData();
+            bool wasCreated = context.Database.EnsureCreated();
+            if(wasCreated)
+            {
+                var i = new ImportDataWithExcel(context);
+                i.ImportTovarData();
+                i.ImportUsersData();
+                i.ImportPvzData();
+                i.ImportOrderData();
+            }
         }
         catch (Exception exception)
         {

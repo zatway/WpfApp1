@@ -18,13 +18,27 @@ public partial class ClientViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<TovarDto> _tovarList = new ObservableCollection<TovarDto>();
     public ClientViewModel(User user)
     {
-        var context = new MyDbContext();
         _fullName = user.FullName;
-        TovarList = new ObservableCollection<TovarDto>(context.Tovars.AsEnumerable().Select(t => new TovarDto()
-        { 
-            BackColor = t.ActualSale > 15 ? "#2E8B57" : "White",
+        LoadTovarList();
+    }
+    
+    private void LoadTovarList()
+    {
+        var context = new MyDbContext();
+        TovarList = new ObservableCollection<TovarDto>(context.Tovars.AsEnumerable().Select(t =>
+        {
+            var hasSale = t.ActualSale != null && t.ActualSale > 0;
+    
+            var salePrice = hasSale 
+                ? t.Price - (t.Price * (t.ActualSale ?? 0) / 100) 
+                : t.Price;
+            
+            return new TovarDto()
+            {
+                Id = t.Id,
+                BackColor = t.CountWithSclad < 0 ? "#ADD8E6" : t.ActualSale > 15 ? "#2E8B57" : "#FFFFFF",
                 ImgSource = t.PhotoPath == null
-                    ? Path.Combine(AppContext.BaseDirectory, "ImportFIles", "picture.png")
+                    ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
                     : t.PhotoPath,
                 Category = TovarCategoryDictionary.TovarTypeForString[t.Category],
                 Name = t.Name,
@@ -32,9 +46,14 @@ public partial class ClientViewModel : ObservableObject
                 Manufacturer = t.Manufacturer,
                 Postavshik = t.Postavshik,
                 CountWithSclad = t.CountWithSclad.ToString(),
-                Price = t.Price,
+                IsHaveSclad = t.CountWithSclad > 0,
+                Price = t.Price.ToString(),
+                SalePrice = hasSale ? Math.Round(salePrice, 2).ToString() : null,
+                IsHaveSale = hasSale,
+                IsDontHaveSale = !hasSale,
                 UnitMeasure = t.UnitMeasure,
-                Sale = t.ActualSale.ToString()
+                Sale = t.ActualSale.ToString() ?? "0"
+            };
         }).ToList());
     }
 

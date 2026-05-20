@@ -12,5 +12,11 @@
             <Setter Property="Background" Value="#00FA9A"/>
             <Setter Property="FontFamily" Value="Times New Roman"/>
         </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Times New Roman"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="FontFamily" Value="Times New Roman"/>
+        </Style>
     </Application.Resources>
 </Application>

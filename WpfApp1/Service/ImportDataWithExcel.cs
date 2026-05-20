@@ -54,21 +54,23 @@ public class ImportDataWithExcel
                 {
                     var newTovar = new Tovar()
                     {
-                        Articul = row.Cell(1).GetString(),
-                        Name = row.Cell(2).GetString(),
-                        UnitMeasure = row.Cell(3).GetString(),
-                        Price = row.Cell(4).GetString(),
-                        Postavshik = row.Cell(5).GetString(),
-                        Manufacturer = row.Cell(6).GetString(),
-                        Category = TovarCategoryDictionary.StringForTovarType[row.Cell(7).GetString()],
-                        ActualSale = Int32.Parse(row.Cell(8).GetString()),
-                        CountWithSclad = Int32.Parse(row.Cell(9).GetString()),
-                        Description = row.Cell(10).GetString(),
-                        PhotoPath = String.IsNullOrEmpty(row.Cell(11).GetString())
+                        Articul = GetRowValue(row, 1, "String"),
+                        Name = GetRowValue(row, 2, "String"),
+                        UnitMeasure = GetRowValue(row, 3, "String"),
+                        Price = GetRowValue(row, 4, "Double"),
+                        Postavshik = GetRowValue(row, 5, "String"),
+                        Manufacturer = GetRowValue(row, 6, "String"),
+                        Category = TovarCategoryDictionary.StringForTovarType[GetRowValue(row, 7, "String")],
+                        ActualSale = GetRowValue(row, 8, "Int"),
+                        CountWithSclad = GetRowValue(row, 9, "Int"),
+                        Description = GetRowValue(row, 10, "String"),
+                        PhotoPath = String.IsNullOrEmpty(GetRowValue(row, 11, "String"))
                             ? null
-                            : Path.Combine(_importFolder, row.Cell(11).GetString()),
+                            : Path.Combine(_importFolder, GetRowValue(row, 11, "String")),
                     };
                     _dbContext.Tovars.Add(newTovar);
+                    
+                    _dbContext.Tovars.Where(t => t.Name.Contains("Хуй")).Select(t => t.Name).ToList();
                 }
                 catch(Exception e)
                 {
@@ -95,10 +97,10 @@ public class ImportDataWithExcel
                 {
                     var newUser = new User()
                     {
-                        Role = UserRoleDictionary.StringForUserRole[row.Cell(1).GetString()],
-                        FullName = row.Cell(2).GetString(),
-                        Login = row.Cell(3).GetString(),
-                        HashPassword = BCrypt.Net.BCrypt.HashPassword(row.Cell(4).GetString()),
+                        Role = UserRoleDictionary.StringForUserRole[GetRowValue(row, 1, "String")],
+                        FullName = GetRowValue(row, 2, "String"),
+                        Login = GetRowValue(row, 3, "String"),
+                        HashPassword = BCrypt.Net.BCrypt.HashPassword(GetRowValue(row, 4, "String")),
                     };
                     _dbContext.Users.Add(newUser);
                 }
@@ -128,7 +130,7 @@ public class ImportDataWithExcel
                 {
                     var newPvz = new Pvz()
                     {
-                        Adress = row.Cell(1).GetString(),
+                        Adress = GetRowValue(row, 1, "String"),
                     };
                     _dbContext.Pvzs.Add(newPvz);
                 }
@@ -155,22 +157,22 @@ public class ImportDataWithExcel
             {
                 try
                 {
-                    var userId = FindUserIdForOrder(row.Cell(6).GetString());
+                    var userId = FindUserIdForOrder( GetRowValue(row, 6, "String"));
                     if (userId is { } uid)
                     {
                         var newOrder = new Order()
                         {
-                            Number = Int32.Parse(row.Cell(1).GetString()),
-                            Date = row.Cell(3).GetDateTime(),
-                            DeliveryDate = row.Cell(4).GetDateTime(),
+                            Number =  GetRowValue(row, 1, "Int"),
+                            Date = GetRowValue(row, 3, "Date"),
+                            DeliveryDate = GetRowValue(row, 4, "Date"),
                             UserId = uid,
-                            PvzId = Int32.Parse(row.Cell(5).GetString()),
-                            CodeForGetting = row.Cell(7).GetString(),
-                            Status = OrderStatusDictionary.StringForOrderStatus[row.Cell(8).GetString().Trim()],
+                            PvzId = GetRowValue(row, 5, "Int"),
+                            CodeForGetting = GetRowValue(row, 7, "String"),
+                            Status = OrderStatusDictionary.StringForOrderStatus[GetRowValue(row, 8, "String")],
                         };
                         _dbContext.Orders.Add(newOrder);
                         _dbContext.SaveChanges();
-                        CreateOrderItem(row.Cell(2).GetString(), newOrder.Id);
+                        CreateOrderItem(GetRowValue(row, 2, "String"), newOrder.Id);
                     }
                     else Console.WriteLine("Не найден пользователь для заказа");
                 }
@@ -211,5 +213,16 @@ public class ImportDataWithExcel
     private int? FindUserIdForOrder(string fullName)
     {
         return _dbContext.Users.FirstOrDefault(u => u.FullName == fullName)?.Id;
-    } 
+    }
+
+    private dynamic GetRowValue( IXLRow? row, int columnIndex, string? ValueType)
+    {
+        return ValueType switch
+        {
+            "Int" => int.Parse(row.Cell(columnIndex).GetString()),
+            "Double" => double.Parse(row.Cell(columnIndex).GetString()),
+            "Date" => row.Cell(columnIndex).GetDateTime(),
+            _ => row.Cell(columnIndex).GetString().Trim()
+        };
+    }
 }

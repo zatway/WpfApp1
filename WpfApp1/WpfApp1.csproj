@@ -6,10 +6,10 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <UseWPF>true</UseWPF>
+        <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
     </PropertyGroup>
-
+    
     <ItemGroup>
-
       <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
       <PackageReference Include="ClosedXML" Version="0.105.0" />
       <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
@@ -24,10 +24,5 @@
       <PackageReference Include="QuestPDF" Version="2026.5.0" />
     </ItemGroup>
 
-    <ItemGroup>
-      <None Update="ImportFIles\**\*">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
-    </ItemGroup>
 
 </Project>

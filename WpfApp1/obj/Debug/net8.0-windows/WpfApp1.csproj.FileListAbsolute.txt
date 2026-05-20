@@ -164,3 +164,8 @@ C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0
 C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\GuestWindow.baml
 C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\LoginView.baml
 C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\ManagerWindow.baml
+C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\WpfApp1.sourcelink.json
+C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\OrdersWindow.g.cs
+C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\OrdersWindow.baml
+C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\AddOrEditTovarWindow.g.cs
+C:\work\Новая папка (2)\ekzamen PM.01\WpfApp1\WpfApp1\obj\Debug\net8.0-windows\View\AddOrEditTovarWindow.baml
