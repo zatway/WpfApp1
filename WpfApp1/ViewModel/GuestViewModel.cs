@@ -7,6 +7,7 @@ using WpfApp1.Db;
 using WpfApp1.Model;
 using WpfApp1.Model.Dictionary;
 using WpfApp1.Model.dto;
+using WpfApp1.Service;
 using WpfApp1.View;
 
 namespace WpfApp1.ViewModel;
@@ -30,13 +31,14 @@ public partial class GuestViewModel : ObservableObject
                 ? t.Price - (t.Price * (t.ActualSale ?? 0) / 100) 
                 : t.Price;
             
+            var image = ImageHelper.Load(t.PhotoPath == null
+                ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
+                : t.PhotoPath);
             return new TovarDto()
             {
                 Id = t.Id,
                 BackColor = t.CountWithSclad < 0 ? "#ADD8E6" : t.ActualSale > 15 ? "#2E8B57" : "#FFFFFF",
-                ImgSource = t.PhotoPath == null
-                    ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
-                    : t.PhotoPath,
+                ImgSource = image,
                 Category = TovarCategoryDictionary.TovarTypeForString[t.Category],
                 Name = t.Name,
                 Description = t.Description,

@@ -33,13 +33,15 @@ public partial class ClientViewModel : ObservableObject
                 ? t.Price - (t.Price * (t.ActualSale ?? 0) / 100) 
                 : t.Price;
             
+            var image = ImageHelper.Load(t.PhotoPath == null
+                ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
+                : t.PhotoPath);
+            
             return new TovarDto()
             {
                 Id = t.Id,
                 BackColor = t.CountWithSclad < 0 ? "#ADD8E6" : t.ActualSale > 15 ? "#2E8B57" : "#FFFFFF",
-                ImgSource = t.PhotoPath == null
-                    ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
-                    : t.PhotoPath,
+                ImgSource = image,
                 Category = TovarCategoryDictionary.TovarTypeForString[t.Category],
                 Name = t.Name,
                 Description = t.Description,

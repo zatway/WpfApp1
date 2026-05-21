@@ -100,7 +100,6 @@ public partial class AdminViewModel : ObservableObject
         
         TovarList = new ObservableCollection<TovarDto>(filtered);
         IsNullTovarList = filtered?.Count() <= 0;
-        
     }
 
     private void LoadPostavshikList()
@@ -108,7 +107,7 @@ public partial class AdminViewModel : ObservableObject
         var context = new MyDbContext();
         SortPostavshikItems = new ObservableCollection<string>();
         SortPostavshikItems.Add("Все поставщики");
-        context.Tovars.Select(x => x.Postavshik).Distinct().ToList().ForEach(x => _sortPostavshikItems.Add(x));
+        context.Tovars.Select(x => x.Postavshik).Distinct().ToList().ForEach(x => SortPostavshikItems.Add(x));
     }
     
     private void LoadTovarList()
@@ -122,13 +121,15 @@ public partial class AdminViewModel : ObservableObject
                 ? t.Price - (t.Price * (t.ActualSale ?? 0) / 100) 
                 : t.Price;
             
+            var image = ImageHelper.Load(t.PhotoPath == null
+                ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
+                : t.PhotoPath);
+            
             return new TovarDto()
             {
                 Id = t.Id,
                 BackColor = t.CountWithSclad < 0 ? "#ADD8E6" : t.ActualSale > 15 ? "#2E8B57" : "#FFFFFF",
-                ImgSource = t.PhotoPath == null
-                    ? Path.Combine(AppContext.BaseDirectory, "ImportFiles", "picture.png")
-                    : t.PhotoPath,
+                ImgSource = image,
                 Category = TovarCategoryDictionary.TovarTypeForString[t.Category],
                 Name = t.Name,
                 Description = t.Description,
@@ -169,9 +170,35 @@ public partial class AdminViewModel : ObservableObject
     [RelayCommand]
     private void AddTovar()
     {
-        // Window window = new LoginView();
-        // window.Show();
-        // Application.Current.Windows[0].Close();
+        var existing = Application.Current.Windows.OfType<AddTovarWindow>().FirstOrDefault();
+        if (existing != null)
+        {
+            existing.Activate();
+            existing.WindowState = WindowState.Normal;
+            return;
+        }
+
+        var addWindow = new AddTovarWindow();
+        addWindow.ShowDialog();
+        LoadTovarList();
+    }
+    
+    public void EditTovar()
+    {
+        if (SelectedTovar == null) return;
+
+        var existing = Application.Current.Windows.OfType<EditTovarWindow>().FirstOrDefault();
+
+        if (existing != null)
+        {
+            existing.Activate();
+            existing.WindowState = WindowState.Normal;
+            return;
+        }
+        
+        Window editWindow = new EditTovarWindow(SelectedTovar);
+        editWindow.ShowDialog();
+        LoadTovarList();
     }
     
     [RelayCommand]
@@ -192,10 +219,11 @@ public partial class AdminViewModel : ObservableObject
             MessageBox.Show("Ошибка удаления", "Не удалось удалить товар", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
-        DeleteImage.DeleteImageForPath(findTovar.PhotoPath);
         context.Tovars.Remove(findTovar);
         context.SaveChanges();
+        SelectedTovar = null;
         LoadTovarList();
+        ImageHelper.DeleteImageForPath(findTovar.PhotoPath);
     }
     
     [RelayCommand]

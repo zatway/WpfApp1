@@ -1,10 +1,12 @@
+using System.Windows.Media.Imaging;
+
 namespace WpfApp1.Model.dto;
 
 public class TovarDto
 {
     public int Id { get; set; }
     public string BackColor { get; set; }
-    public string ImgSource { get; set; }
+    public BitmapImage ImgSource { get; set; }
     public string Category { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
